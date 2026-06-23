@@ -1,530 +1,1048 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Тренажёр практики ГИМС 🚤</title>
-<meta name="description" content="Интерактивный тренажёр практического экзамена ГИМС — пошаговые инструкции для управления маломерным судном">
-<style>
-  :root {
-    --bg: #0f172a;
-    --bg-card: #1e293b;
-    --primary: #38bdf8;
-    --primary-hover: #0ea5e9;
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --text: #e2e8f0;
-    --text-dim: #94a3b8;
-    --border: #334155;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 20px;
-    line-height: 1.6;
-  }
-  .container {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-  header {
-    text-align: center;
-    margin-bottom: 30px;
-    padding: 20px;
-  }
-  header h1 {
-    font-size: clamp(1.8rem, 5vw, 2.5rem);
-    background: linear-gradient(90deg, #38bdf8, #818cf8);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 8px;
-  }
-  header p { color: var(--text-dim); font-size: 1rem; }
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 30px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  }
-  .screen { display: none; animation: fadeIn 0.4s ease; }
-  .screen.active { display: block; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .welcome-icon {
-    font-size: 5rem;
-    text-align: center;
-    margin-bottom: 20px;
-    animation: float 3s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  .welcome-text { text-align: center; margin-bottom: 25px; }
-  .welcome-text h2 { font-size: 1.5rem; margin-bottom: 10px; }
-  .welcome-text p { color: var(--text-dim); margin-bottom: 15px; }
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
-    margin: 20px 0;
-  }
-  .feature {
-    background: rgba(56, 189, 248, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 0.9rem;
-  }
-  .feature-icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 28px;
-    border: none;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-  }
-  .btn-primary {
-    background: linear-gradient(90deg, var(--primary), #0ea5e9);
-    color: #0f172a;
-    width: 100%;
-    padding: 16px;
-    font-size: 1.1rem;
-  }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3); }
-  .btn-secondary {
-    background: var(--border);
-    color: var(--text);
-  }
-  .btn-secondary:hover { background: #475569; }
-  .btn-success {
-    background: var(--success);
-    color: #0f172a;
-  }
-  .btn-success:hover { background: #16a34a; }
-  .progress-container {
-    margin-bottom: 25px;
-  }
-  .progress-info {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 0.9rem;
-    color: var(--text-dim);
-  }
-  .progress-bar {
-    width: 100%;
-    height: 8px;
-    background: var(--border);
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary), var(--success));
-    transition: width 0.4s ease;
-    border-radius: 4px;
-  }
-  .step-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid var(--border);
-  }
-  .step-number {
-    background: linear-gradient(135deg, var(--primary), #0ea5e9);
-    color: #0f172a;
-    width: 50px;
-    height: 50px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 1.3rem;
-    flex-shrink: 0;
-  }
-  .step-title { font-size: 1.3rem; font-weight: 600; }
-  .step-icon { font-size: 2rem; }
-  .instruction-block {
-    background: rgba(56, 189, 248, 0.05);
-    border-left: 4px solid var(--primary);
-    padding: 15px 20px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-  }
-  .instruction-block h4 {
-    color: var(--primary);
-    margin-bottom: 8px;
-    font-size: 0.95rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .instruction-block p, .instruction-block li {
-    color: var(--text);
-    font-size: 1rem;
-  }
-  .instruction-block ul {
-    padding-left: 20px;
-    margin-top: 5px;
-  }
-  .instruction-block li { margin-bottom: 5px; }
-  .tip {
-    background: rgba(245, 158, 11, 0.1);
-    border-left: 4px solid var(--warning);
-    padding: 12px 18px;
-    border-radius: 8px;
-    margin-top: 15px;
-    font-size: 0.9rem;
-  }
-  .tip strong { color: var(--warning); }
-  .warning {
-    background: rgba(239, 68, 68, 0.1);
-    border-left: 4px solid var(--danger);
-  }
-  .warning strong { color: var(--danger); }
-  .controls {
-    display: flex;
-    gap: 10px;
-    margin-top: 25px;
-    flex-wrap: wrap;
-  }
-  .controls .btn { flex: 1; min-width: 140px; }
-  .completion {
-    text-align: center;
-    padding: 20px 0;
-  }
-  .completion-icon {
-    font-size: 5rem;
-    margin-bottom: 15px;
-    animation: bounce 1s ease infinite;
-  }
-  @keyframes bounce {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-  }
-  .completion h2 {
-    font-size: 1.8rem;
-    margin-bottom: 10px;
-    color: var(--success);
-  }
-  .completion p { color: var(--text-dim); margin-bottom: 20px; }
-  footer {
-    text-align: center;
-    margin-top: 30px;
-    color: var(--text-dim);
-    font-size: 0.85rem;
-  }
-  footer a { color: var(--primary); text-decoration: none; }
-  @media (max-width: 600px) {
-    .card { padding: 20px; }
-    .step-header { flex-direction: column; text-align: center; }
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Полное руководство по сдаче практического экзамена ГИМС на маломерное судно и гидроцикл">
+    <title>🚤 Практический экзамен ГИМС — Полное руководство 2024-2025</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary);
+            font-size: 1.8rem;
+        }
+        
+        h3 {
+            color: var(--secondary);
+            margin: 25px 0 15px;
+            font-size: 1.4rem;
+        }
+        
+        h4 {
+            color: var(--text);
+            margin: 20px 0 10px;
+            font-size: 1.2rem;
+        }
+        
+        .step {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+        }
+        
+        .say {
+            background: #fef3c7;
+            border-left: 4px solid var(--warning);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-style: italic;
+        }
+        
+        .say strong {
+            color: var(--warning);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .do {
+            background: #d1fae5;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        
+        .do strong {
+            color: var(--success);
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .do ul, .say ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+        
+        .do li, .say li {
+            margin: 5px 0;
+        }
+        
+        .warning {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        
+        .warning strong {
+            color: var(--danger);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .tip {
+            background: #e0e7ff;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        
+        .tip strong {
+            color: var(--secondary);
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .exercise {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+        
+        .exercise-icon {
+            font-size: 2.5rem;
+            margin-right: 15px;
+        }
+        
+        .exercise-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .qa {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .qa-question {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+            padding-left: 15px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .qa-answer {
+            color: var(--text);
+            padding-left: 15px;
+            margin-top: 8px;
+        }
+        
+        .checklist {
+            list-style: none;
+            margin: 15px 0;
+        }
+        
+        .checklist li {
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 4px solid var(--success);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .checklist li:hover {
+            background: #e0f2fe;
+            transform: translateX(5px);
+        }
+        
+        .checklist li:before {
+            content: "☐ ";
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .info-box {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .info-box h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+                page-break-inside: avoid;
+            }
+            
+            header {
+                color: black;
+                background: white;
+            }
+            
+            header h1 {
+                text-shadow: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .nav-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+        }
+        
+        .toc {
+            background: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .toc h3 {
+            margin-top: 0;
+        }
+        
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .toc li {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .toc li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+        
+        .toc a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>🚤 Тренажёр практики ГИМС</h1>
-    <p>Пошаговая подготовка к практическому экзамену</p>
-  </header>
+    <div class="container">
+        <header>
+            <h1>🚤 Практический экзамен ГИМС</h1>
+            <p>Полное руководство по сдаче экзамена на маломерное моторное судно и гидроцикл<br>2024-2025</p>
+        </header>
 
-  <div class="card">
-    <!-- Экран приветствия -->
-    <div class="screen active" id="welcome">
-      <div class="welcome-icon">⛵</div>
-      <div class="welcome-text">
-        <h2>Добро пожаловать!</h2>
-        <p>Программа пошагово покажет, что говорить и делать на каждом этапе практического экзамена в ГИМС.</p>
-      </div>
-      <div class="features">
-        <div class="feature"><span class="feature-icon">📋</span>10 этапов экзамена</div>
-        <div class="feature"><span class="feature-icon">🎯</span>Чёткие инструкции</div>
-        <div class="feature"><span class="feature-icon">💬</span>Что говорить инспектору</div>
-        <div class="feature"><span class="feature-icon">⚠️</span>Важные нюансы</div>
-      </div>
-      <button class="btn btn-primary" onclick="startTraining()">▶️ Начать тренировку</button>
-    </div>
-
-    <!-- Экран этапов -->
-    <div class="screen" id="training">
-      <div class="progress-container">
-        <div class="progress-info">
-          <span id="progress-text">Этап 1 из 10</span>
-          <span id="progress-percent">10%</span>
+        <div class="card">
+            <h2>📋 Содержание</h2>
+            <div class="toc">
+                <ul>
+                    <li><a onclick="scrollToSection('prep')">Подготовка к экзамену</a></li>
+                    <li><a onclick="scrollToSection('stages')">5 основных этапов экзамена</a></li>
+                    <li><a onclick="scrollToSection('exercises')">10 упражнений с инструкциями</a></li>
+                    <li><a onclick="scrollToSection('jet-ski')">Особенности для гидроцикла</a></li>
+                    <li><a onclick="scrollToSection('questions')">Вопросы инспектора и ответы</a></li>
+                    <li><a onclick="scrollToSection('checklist')">Чек-лист подготовки</a></li>
+                </ul>
+            </div>
         </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progress-fill" style="width: 10%"></div>
+
+        <div class="card" id="prep">
+            <h2>📝 Подготовка к экзамену</h2>
+            
+            <div class="info-box">
+                <h4>📄 Необходимые документы:</h4>
+                <ul class="checklist">
+                    <li>Паспорт РФ (оригинал)</li>
+                    <li>Медицинская справка формы 003-В/у</li>
+                    <li>Квитанция об оплате госпошлины</li>
+                    <li>Свидетельство о прохождении подготовки (если есть)</li>
+                    <li>2 фотографии 3×4 см</li>
+                </ul>
+            </div>
+            
+            <div class="tip">
+                <strong>💡 Важно:</strong>
+                Практический экзамен назначается только после успешной сдачи теории. Если нет опыта управления, рекомендуется взять 2-3 практических занятия в образовательном учреждении.
+            </div>
         </div>
-      </div>
-      <div id="step-content"></div>
-      <div class="controls">
-        <button class="btn btn-secondary" onclick="prevStep()">← Назад</button>
-        <button class="btn btn-success" id="next-btn" onclick="nextStep()">Следующий этап →</button>
-      </div>
+
+        <div class="card" id="stages">
+            <h2>🎯 5 основных этапов практического экзамена</h2>
+            
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">1</span>
+                    Собеседование на берегу
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Что говорить:</strong>
+                    <p><em>"Здравствуйте! Я, [ФИО], готов(а) к сдаче практического экзамена на право управления маломерным судном. Прошу принять экзамен."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Что нужно сделать:</strong>
+                    <ul>
+                        <li>Вспомнить все правила техники безопасности</li>
+                        <li>Перечислить случаи, при которых запрещена эксплуатация судна</li>
+                        <li>Перечислить все позиции норм снабжения судна (по ТР ТС 026/2012)</li>
+                        <li>Рассказать о порядке инструктажа пассажиров</li>
+                        <li>Объяснить особенности перевозки детей</li>
+                    </ul>
+                </div>
+                
+                <div class="warning">
+                    <strong>⚠️ Критично:</strong>
+                    Существенные ошибки на этом этапе приведут к оценке "НЕЗАЧЕТ" и окончанию экзамена. Пересдача возможна не раньше чем через 7 дней.
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">2</span>
+                    Инструктаж и подготовка судна
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Что говорить:</strong>
+                    <p><em>"Приступаю к осмотру судна и подготовке к плаванию. Проверяю укомплектованность судна согласно судовому билету."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Пошаговая подготовка (проговаривать вслух):</strong>
+                    <ol>
+                        <li><strong>Осмотр корпуса:</strong> "Осматриваю корпус на наличие повреждений, пробоин, течей"</li>
+                        <li><strong>Проверка снабжения:</strong> "Проверяю наличие спасательных жилетов по количеству человек, спасательного круга, огнетушителя, якоря, швартовых концов"</li>
+                        <li><strong>Включить массу:</strong> "Подаю напряжение в бортовую сеть"</li>
+                        <li><strong>Установить чеку:</strong> "Устанавливаю чеку шнура безопасности" <em>(БЕЗ ЧЕКИ ЗАПУСКАТЬ НЕЛЬЗЯ!)</em></li>
+                        <li><strong>Проверить топливо:</strong> "Проверяю уровень топлива в баке"</li>
+                        <li><strong>Проверить масло:</strong> "Проверяю уровень масла в двигателе" <em>(для 4-тактных)</em></li>
+                        <li><strong>Нейтраль:</strong> "Проверяю, что рукоять редуктора в нейтральном положении"</li>
+                        <li><strong>Рулевое:</strong> "Проверяю исправность рулевого управления"</li>
+                        <li><strong>Открыть клапан:</strong> "Открываю воздушный клапан топливного бака"</li>
+                        <li><strong>Подкачать:</strong> "Подкачиваю топливо резиновой грушей"</li>
+                        <li><strong>Подсос:</strong> "Выдвигаю ручку воздушной заслонки" <em>(для 2-тактных)</em></li>
+                        <li><strong>Запуск:</strong> "Запускаю двигатель" <em>(ключом или шнуром)</em></li>
+                        <li><strong>Охлаждение:</strong> "Проверяю работу системы охлаждения" <em>(контрольная струйка)</em></li>
+                        <li><strong>Дроссель:</strong> "Проверяю работу дроссельной заслонки" <em>(кратковременно на нейтрали)</em></li>
+                    </ol>
+                </div>
+                
+                <div class="tip">
+                    <strong>💡 Инструктаж пассажиров (обязательно проговорить!):</strong>
+                    <ul>
+                        <li>"Все перемещения по судну — только с моего разрешения"</li>
+                        <li>"Запрещается вывешиваться за борт"</li>
+                        <li>"Запрещается создавать крен (переходить на один борт)"</li>
+                        <li>"Запрещается раскачивать лодку"</li>
+                        <li>"Запрещается снимать спасательные жилеты"</li>
+                    </ul>
+                </div>
+                
+                <div class="warning">
+                    <strong>⚠️ Важно:</strong>
+                    На бескорпусной лодке или корпусной лодке менее 4 метров ВСЕ на борту (включая инспектора) должны надеть спасжилеты! Предложите инспектору жилет.
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">3</span>
+                    Вопросы по Правилам плавания
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Что нужно знать:</strong>
+                    <ul>
+                        <li>Значение ВСЕХ навигационных знаков в видимости</li>
+                        <li>Правила плавания в данном водоеме</li>
+                        <li>Понятие "судовой ход" и "ось судового хода"</li>
+                        <li>Правила пересечения судового хода</li>
+                        <li>Дистанция от кромки судового хода (не более 10 м)</li>
+                    </ul>
+                </div>
+                
+                <div class="warning">
+                    <strong>⚠️ Критично:</strong>
+                    Незнание значения видимых навигационных знаков = грубая ошибка и "НЕЗАЧЕТ"
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">4</span>
+                    Маневр "Человек за бортом"
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Что говорить:</strong>
+                    <p><em>"Человек за бортом! Бросаю спасательный круг. Приступаю к маневру спасения!"</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Пошагово:</strong>
+                    <ol>
+                        <li>Немедленно бросить спасательный круг в сторону "утопающего" (буйка/манекена)</li>
+                        <li>Учесть направление ветра и течения</li>
+                        <li>Подходить с наветренной стороны (ветер в корму) или против течения</li>
+                        <li>На расстоянии примерно одного корпуса до буйка — руль влево</li>
+                        <li>Рукоять редуктора в НЕЙТРАЛЬ</li>
+                        <li>Остановиться рядом с буйком</li>
+                    </ol>
+                </div>
+                
+                <div class="warning">
+                    <strong>⛔ КРИТИЧЕСКИЕ ОШИБКИ (автоматический НЕЗАЧЕТ):</strong>
+                    <ul>
+                        <li>Ударить буек (манекен) форштевнем</li>
+                        <li>Подойти с работающим винтом (не поставить в нейтраль)</li>
+                        <li>Остановиться слишком далеко и не дотянуться до буйка</li>
+                    </ul>
+                </div>
+                
+                <div class="tip">
+                    <strong>💡 Важно:</strong>
+                    У вас всего ОДНА попытка! Будьте предельно внимательны.
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-title">
+                    <span class="step-number">5</span>
+                    Подход к причалу
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Что говорить:</strong>
+                    <p><em>"Приступаю к причаливанию. Подхожу правым бортом под углом 45 градусов"</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ 4 последовательных действия:</strong>
+                    <ol>
+                        <li><strong>За корпус до причала — руль влево</strong></li>
+                        <li><strong>Рукоять редуктора в НЕЙТРАЛЬ</strong></li>
+                        <li><strong>Немедленно руль вправо до упора</strong></li>
+                        <li><strong>Реверс (назад), после полной остановки — снова нейтраль</strong></li>
+                    </ol>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Швартовка:</strong>
+                    <ul>
+                        <li>Подать команду: "Подать носовой/кормовой конец!"</li>
+                        <li>Закрепить швартовые на причальных утках</li>
+                        <li>Только ПОСЛЕ полной остановки можно положить руку на причал</li>
+                        <li>Заглушить двигатель (ТОЛЬКО после швартовки!)</li>
+                    </ul>
+                </div>
+                
+                <div class="warning">
+                    <strong>⛔ Критические ошибки:</strong>
+                    <ul>
+                        <li>Навал на причал</li>
+                        <li>Не дотянуться до причала отпорным крюком</li>
+                        <li>Выйти из лодки, не включив нейтраль на двигателе</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="exercises">
+            <h2>🎮 10 упражнений практического экзамена</h2>
+            <p style="margin-bottom: 20px;">Все упражнения выполняются последовательно. Комментируйте каждое действие вслух!</p>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">🚢</div>
+                    <div class="exercise-title">Упражнение 1: Отход от причала</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Приступаю к отходу от причала. Оцениваю направление ветра и течения. Убеждаюсь в отсутствии судов на судовом ходу."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Обязательно оглянуться назад (если отходите кормой)</li>
+                        <li>Если есть суда — пропустить их</li>
+                        <li>Отдаем швартовы (после запуска двигателя!)</li>
+                        <li>Отходим на малом ходу</li>
+                        <li>Не создавать волнение в акватории стоянки</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">⚡</div>
+                    <div class="exercise-title">Упражнение 2: Изменение скоростного режима</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Выполняю изменение скорости. Выхожу на глиссирование. Плавно снижаю скорость до остановки."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Плавное увеличение скорости</li>
+                        <li>Выход на глиссирование (если возможно)</li>
+                        <li>Плавное снижение скорости</li>
+                        <li>Полная остановка</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">🧭</div>
+                    <div class="exercise-title">Упражнение 3: Удержание курса</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Удерживаю курс по ориентирам. Выбираю оптимальный курс относительно волны. Выполняю повороты."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Прямолинейное движение по ориентирам</li>
+                        <li>Оборот (разворот на 180°)</li>
+                        <li>Циркуляция (разворот на 360°)</li>
+                        <li>Выбор безопасного курса относительно волны</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">⬅️</div>
+                    <div class="exercise-title">Упражнение 4: Движение задним ходом</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Выполняю движение задним ходом. Смотрю назад для контроля обстановки."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Движение по прямой задним ходом</li>
+                        <li>Обороты на заднем ходу</li>
+                        <li>Циркуляции на заднем ходу</li>
+                        <li><strong>ВАЖНО:</strong> На реверсе руль работает иначе — корма идет в сторону румпеля!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">⚓</div>
+                    <div class="exercise-title">Упражнение 5: Активное движение</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Расхожусь со встречным судном правыми бортами. Сигнал: 1 короткий гудок. Выполняю пересечение судового хода."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Расхождение со встречными судами</li>
+                        <li>Обгон судов</li>
+                        <li>Оценка опасного сближения</li>
+                        <li>Пересечение судового хода:
+                            <ul>
+                                <li>Под углом ~90°</li>
+                                <li>Дистанция до приближающегося судна ≥ 1 км</li>
+                                <li>С увеличенной, но безопасной скоростью</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="tip">
+                    <strong>💡 Правила:</strong>
+                    Не далее 10 м от кромки судового хода. Не затруднять движение больших судов.
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">🚩</div>
+                    <div class="exercise-title">Упражнение 6: Навигационные знаки</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Наблюдаю навигационный знак. Это [название знака]. Выполняю его требования."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Распознать знак</li>
+                        <li>Объяснить инспектору его значение</li>
+                        <li>Выполнить требования знака</li>
+                        <li>Движение по створам (если есть)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">🆘</div>
+                    <div class="exercise-title">Упражнение 7: Человек за бортом</div>
+                </div>
+                <p><em>(Подробно описано выше в этапе 4)</em></p>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">🏛️</div>
+                    <div class="exercise-title">Упражнение 8: Подход к причалу</div>
+                </div>
+                <p><em>(Подробно описано выше в этапе 5)</em></p>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">🏖️</div>
+                    <div class="exercise-title">Упражнение 9: Подход к берегу</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Подхожу к необорудованному берегу. Двигаюсь против течения. Скорость минимальная."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ 4 действия:</strong>
+                    <ol>
+                        <li><strong>Малый ход</strong></li>
+                        <li><strong>Руль влево</strong></li>
+                        <li><strong>Нейтраль</strong></li>
+                        <li><strong>"Толчок в берег"</strong></li>
+                    </ol>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Дополнительно:</strong>
+                    <ul>
+                        <li>Движение к берегу — против течения</li>
+                        <li>Нос должен коснуться грунта под углом ~90°</li>
+                        <li>На мелководье мотор должен быть поднят!</li>
+                        <li>Берег должен быть пологим, чистым, песчаным</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">
+                    <div class="exercise-icon">⚓</div>
+                    <div class="exercise-title">Упражнение 10: Постановка на якорь</div>
+                </div>
+                
+                <div class="say">
+                    <strong>💬 Говорим:</strong>
+                    <p><em>"Приступаю к постановке на якорь. Якорь изготовлен к отдаче."</em></p>
+                </div>
+                
+                <div class="do">
+                    <strong>✅ Выполняем:</strong>
+                    <ul>
+                        <li>Изготовить якорь к отдаче (извлечь из корпуса, установить шток)</li>
+                        <li>Отдавать якорь при неподвижном судне или медленном движении назад</li>
+                        <li>Вытравить якорный трос: не менее <strong>3 глубин</strong></li>
+                        <li>После постановки — вывесить <strong>черный шар</strong> (опознавательный знак)</li>
+                        <li>Подъем якоря — выборкой троса на судно</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="jet-ski">
+            <h2>🏍️ Особенности для гидроцикла</h2>
+            
+            <div class="tip">
+                <strong>💡 Основные отличия:</strong>
+                На гидроцикле упражнения похожи, но есть специфика управления.
+            </div>
+            
+            <div class="do">
+                <strong>✅ Навыки для проверки:</strong>
+                <ul>
+                    <li>Запуск двигателя (с установленной чекой!)</li>
+                    <li>Посадка на гидроцикл и отход от причала</li>
+                    <li>Дифферентовка (наклон в продольной плоскости)</li>
+                    <li>Прямолинейное движение на различных скоростях</li>
+                    <li>Изменение скоростного режима</li>
+                    <li>Повороты и маневры на различных скоростях</li>
+                    <li>Изменение курса (180° и 360°)</li>
+                    <li>Движение задним ходом (если есть техническая возможность)</li>
+                    <li>Расхождение со встречными судами</li>
+                    <li>Распознавание навигационных знаков</li>
+                    <li>Подход к причалу и швартовка</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card" id="questions">
+            <h2>❓ Вопросы инспектора и правильные ответы</h2>
+
+            <div class="qa">
+                <div class="qa-question">На каком расстоянии лодка должна держаться от кромки судового хода?</div>
+                <div class="qa-answer"><strong>✅ Не более 10 метров</strong></div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Можно ли перевозить на лодке детей?</div>
+                <div class="qa-answer"><strong>✅</strong> Детей до 12 лет — только с сопровождением взрослых. На судне должно быть столько взрослых (не считая судоводителя), сколько детей. Пример: на 7-местной лодке можно разместить троих детей + 3 взрослых + судоводитель.</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">На каком расстоянии следует обгонять большое судно?</div>
+                <div class="qa-answer"><strong>✅ Не менее длины корпуса обгоняемого судна</strong></div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">На какое минимальное расстояние можно приблизиться к буйкам, ограждающим пляж?</div>
+                <div class="qa-answer"><strong>✅ 50 метров</strong></div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Как экстренно заглушить двигатель?</div>
+                <div class="qa-answer"><strong>✅ Выдернуть чеку шнура безопасности</strong></div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Ваш курс пересекает гребная лодка. Кто должен уступить?</div>
+                <div class="qa-answer"><strong>✅ Вы уступаете</strong> (гребная лодка имеет преимущество)</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Ваш курс справа по борту пересекает моторная лодка. Кто должен уступить?</div>
+                <div class="qa-answer"><strong>✅ Вы уступаете</strong> (помеха справа)</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Что такое "судовой ход"?</div>
+                <div class="qa-answer"><strong>✅</strong> Часть водного пространства на ВВП, пригодная для движения судов, обозначенная на местности и/или карте</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Что такое "ось судового хода"?</div>
+                <div class="qa-answer"><strong>✅</strong> Условная линия, проходящая в средней части судового хода, или линия, обозначенная навигационными знаками</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Как пересекать судовой ход?</div>
+                <div class="qa-answer"><strong>✅</strong> Под углом, близким к 90°, не ближе 1 км от приближающегося судна, с увеличенной но безопасной скоростью</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Что такое "минимальная скорость"?</div>
+                <div class="qa-answer"><strong>✅</strong> Наименьшая скорость судна, при которой оно сохраняет управляемость в данных условиях</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Что такое "безопасная скорость"?</div>
+                <div class="qa-answer"><strong>✅</strong> Скорость, которая позволяет обеспечить безопасное движение, маневрирование и остановку в пределах расстояния, требуемого обстоятельствами</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Где запрещается останавливаться маломерным судам?</div>
+                <div class="qa-answer"><strong>✅</strong> В пределах судового хода, у плавучих навигационных знаков, вблизи идущих или стоящих больших судов (земснарядов, плавучих кранов)</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Можно ли выходить на судовой ход при ограниченной видимости?</div>
+                <div class="qa-answer"><strong>✅ НЕТ</strong> (при видимости менее 1 км)</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Какая допустимая скорость в яхт-клубе?</div>
+                <div class="qa-answer"><strong>✅ Минимальная</strong> (запрещено создавать волнение, которое может повредить суда у причала)</div>
+            </div>
+
+            <div class="qa">
+                <div class="qa-question">Как подать сигнал бедствия?</div>
+                <div class="qa-answer"><strong>✅</strong> Электрическим фонарем белого света, ракетой сигнала бедствия красного цвета, звукосигнальным устройством (свисток, горн, автомобильный сигнал)</div>
+            </div>
+        </div>
+
+        <div class="card" id="checklist">
+            <h2>✅ Чек-лист подготовки к экзамену</h2>
+            
+            <h3>📅 За день до экзамена:</h3>
+            <ul class="checklist">
+                <li>Проверить все документы (паспорт, медсправка, квитанция)</li>
+                <li>Подготовить фотографии 3×4 см</li>
+                <li>Проверить погоду на следующий день</li>
+                <li>Подготовить одежду по погоде (на воде холоднее!)</li>
+                <li>Взять непромокаемую одежду (если возможен дождь)</li>
+                <li>Выспаться!</li>
+            </ul>
+
+            <h3>🔧 Подготовка судна:</h3>
+            <ul class="checklist">
+                <li>Заправить бак топливом</li>
+                <li>Проверить уровень масла (для 4-тактных)</li>
+                <li>Проверить АКБ и контакты</li>
+                <li>Проверить целостность гребного винта</li>
+                <li>Проверить топливный шланг и грушу</li>
+                <li>Проверить спасательные жилеты (по количеству + 1 для инспектора)</li>
+                <li>Проверить спасательный круг с линём 30 м</li>
+                <li>Проверить огнетушитель (срок годности)</li>
+                <li>Проверить якорь с канатом (≥20 м)</li>
+                <li>Проверить швартовые концы и кранцы</li>
+                <li>Проверить черпак/ведро</li>
+                <li>Проверить звуковой сигнал</li>
+                <li>Проверить помпу</li>
+            </ul>
+
+            <h3>🎯 На экзамене:</h3>
+            <ul class="checklist">
+                <li>Прибыть за 30-60 минут до назначенного времени</li>
+                <li>Сдать документы в окно приёма</li>
+                <li>Пройти теоретический экзамен (если ещё не сдан)</li>
+                <li>Пройти медкомиссию (если требуется)</li>
+                <li>Подготовить судно к выходу</li>
+                <li>Пройти практический экзамен</li>
+                <li>Подписать протокол</li>
+                <li>Получить удостоверение</li>
+            </ul>
+
+            <div class="tip">
+                <strong>💡 Золотые правила на экзамене:</strong>
+                <ol>
+                    <li><strong>Комментируй ВСЁ вслух!</strong> Инспектор должен слышать, что ты думаешь и делаешь</li>
+                    <li><strong>Безопасность превыше всего!</strong> Если сомневаешься — остановись, оцени обстановку</li>
+                    <li><strong>Не суетись!</strong> Пауза перед действием — это нормально</li>
+                    <li><strong>Осматривайся постоянно!</strong> Перед каждым манёвром — обзор на 360°</li>
+                    <li><strong>Уважение к инспектору!</strong> "Здравствуйте", "Спасибо", спокойствие и уверенность</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎓 Полезные советы</h2>
+            
+            <div class="info-box">
+                <h4>📚 Источники информации:</h4>
+                <ul>
+                    <li>ТР ТС 026/2012 "О безопасности маломерных судов" [[17]]</li>
+                    <li>Правила плавания по внутренним водным путям (ППВВП)</li>
+                    <li>Приказ МЧС России от 13 февраля 2026 г. №90 [[27]]</li>
+                    <li>Приказ МЧС России №502 от 29.06.2005</li>
+                </ul>
+            </div>
+            
+            <div class="tip">
+                <strong>💡 Рекомендации:</strong>
+                <ul>
+                    <li>Перед экзаменом возьмите 2-3 практических занятия [[27]]</li>
+                    <li>Изучите навигационные знаки вашего района плавания [[10]]</li>
+                    <li>Потренируйтесь в маневре "человек за бортом" — это самая сложная часть [[4]]</li>
+                    <li>Отработайте подход к причалу до автоматизма [[33]]</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer style="text-align: center; color: white; padding: 30px; margin-top: 40px;">
+            <p style="font-size: 1.1rem;">🍀 Удачи на экзамене! </p>
+            <p style="margin-top: 10px; opacity: 0.9;">Помните: уверенность + подготовка = успех!</p>
+        </footer>
     </div>
 
-    <!-- Экран завершения -->
-    <div class="screen" id="completion">
-      <div class="completion">
-        <div class="completion-icon">🎉</div>
-        <h2>Тренировка завершена!</h2>
-        <p>Вы прошли все этапы практического экзамена ГИМС. Удачи на реальном экзамене!</p>
-        <button class="btn btn-primary" onclick="restart()">🔄 Пройти заново</button>
-      </div>
+    <div class="nav-buttons">
+        <button class="nav-btn" onclick="window.print()">🖨️ Распечатать</button>
+        <button class="nav-btn" onclick="scrollToTop()">⬆️ Наверх</button>
     </div>
-  </div>
 
-  <footer>
-    <p>Тренажёр ГИМС · Учебное пособие · 2026</p>
-  </footer>
-</div>
-
-<script>
-const steps = [
-  {
-    title: "Предъявление документов",
-    icon: "📄",
-    say: "Здравствуйте! Прошу принять экзамен по управлению маломерным судном. Вот мои документы.",
-    do: [
-      "Представить инспектору паспорт",
-      "Представить медицинскую справку формы 003-В/у",
-      "Представить квитанцию об оплате госпошлины",
-      "Представить свидетельство о прохождении подготовки (если есть)"
-    ],
-    tip: "Документы должны быть поданы в развернутом виде, фото — в сторону инспектора."
-  },
-  {
-    title: "Предэксплуатационный осмотр судна",
-    icon: "🔍",
-    say: "Приступаю к предэксплуатационному осмотру судна. Проверяю корпус, оборудование и спасательные средства.",
-    do: [
-      "Осмотреть корпус на наличие трещин и пробоин",
-      "Проверить палубу и кокпит на целостность",
-      "Проверить наличие и исправность уключин, вёсел (если есть)",
-      "Убедиться в наличии якоря с якорным канатом",
-      "Проверить состояние кранцев и швартовых концов"
-    ],
-    tip: "Осмотр проводится по кругу: от носа к корме, с борта на борт."
-  },
-  {
-    title: "Проверка спасательных средств",
-    icon: "🦺",
-    say: "Спасательные средства на борту присутствуют и исправны. Спасательных жилетов — по количеству людей на борту.",
-    do: [
-      "Проверить наличие спасательных жилетов по числу людей",
-      "Проверить целостность жилетов, ремней и застёжек",
-      "Убедиться в наличии спасательного круга с линём (30 м)",
-      "Проверить наличие сигнальных средств (ракеты, факелы, свисток)",
-      "Проверить срок годности пиротехнических средств"
-    ],
-    warning: "Спасательный круг должен быть оснащён линём длиной не менее 30 метров."
-  },
-  {
-    title: "Осмотр двигателя",
-    icon: "⚙️",
-    say: "Приступаю к осмотру подвесного лодочного двигателя. Двигатель модели [название], мощность [л.с.].",
-    do: [
-      "Проверить надёжность крепления двигателя на транце",
-      "Осмотреть дейдвуд на повреждения",
-      "Проверить целостность гребного винта",
-      "Проверить уровень масла в редукторе (через контрольную пробку)",
-      "Проверить топливную систему: шланги, грушу, соединения",
-      "Проверить уровень топлива в баке",
-      "Проверить систему охлаждения (контрольный струйник)"
-    ],
-    tip: "Топливный шланг должен быть без трещин, стрелка на груше — по направлению к двигателю."
-  },
-  {
-    title: "Предпусковая проверка и запуск двигателя",
-    icon: "🔑",
-    say: "Произвожу предпусковую проверку. Переключатель передач в нейтральном положении. Подъём двигателя — рабочее положение.",
-    do: [
-      "Убедиться, что переключатель передач в положении N (нейтраль)",
-      "Поднять двигатель в рабочее положение (не транспортное!)",
-      "Подсоединить топливный шланг, прокачать грушу до упора",
-      "Открыть вентиль топливного бака",
-      "Проверить чеку аварийного остановителя (надеть на запястье)",
-      "Вставить ключ зажигания / магнето",
-      "Открыть воздушный винт (подсос) при холодном двигателе",
-      "Выполнить запуск двигателя (электростартер или ручной стартер)",
-      "Прогреть двигатель 2-3 минуты на холостых оборотах",
-      "Проверить контрольную струйку охлаждения"
-    ],
-    warning: "Перед запуском обязательно надеть чеку аварийного остановителя на запястье!"
-  },
-  {
-    title: "Отход от причала",
-    icon: "🚢",
-    say: "Приступаю к отходу от причала. Команда на берег: 'Отдать концы!'. Включил передний ход.",
-    do: [
-      "Убедиться, что путь отхода свободен",
-      "Подать команду помощнику: 'Отдать носовой/кормовой конец!'",
-      "Снять швартовы в правильной последовательности",
-      "Оттолкнуться от причала кранцем или веслом",
-      "Включить передний ход на малых оборотах",
-      "Развернуть двигатель в нужную сторону рулём",
-      "Набрать обороты после отхода на безопасное расстояние"
-    ],
-    tip: "При отходе всегда учитывайте ветер и течение — они могут снести судно."
-  },
-  {
-    title: "Маневрирование на акватории",
-    icon: "🧭",
-    say: "Выполняю маневрирование. Соблюдаю МППСС-72. Слежу за окружающей обстановкой.",
-    do: [
-      "Выполнить разворот на 360° (влево и вправо)",
-      "Пройти змейкой между вехами",
-      "Выполнить остановку судна (проверочная остановка)",
-      "Продемонстрировать управление на малых оборотах",
-      "Показать работу задним ходом",
-      "Соблюдать правила расхождения с другими судами"
-    ],
-    tip: "На экзамене важно показать уверенность и знание правил — комментируйте свои действия."
-  },
-  {
-    title: "Человек за бортом",
-    icon: "🆘",
-    say: "Обнаружен человек за бортом! Приступаю к маневру 'Человек за бортом'. Включаю задний ход!",
-    do: [
-      "Немедленно бросить спасательный круг в сторону человека",
-      "Громко крикнуть: 'Человек за бортом!'",
-      "Включить задний ход для остановки (двигатель от человека)",
-      "Обойти человека по кругу, держа его на видном месте",
-      "Подойти к человеку с подветренной стороны",
-      "Выключить двигатель (!!!) перед приближением",
-      "Помочь человеку подняться на борт"
-    ],
-    warning: "НИКОГДА не приближайтесь к человеку с работающим двигателем — это смертельно опасно!"
-  },
-  {
-    title: "Причал к причалу",
-    icon: "⚓",
-    say: "Приступаю к причаливанию. Подхожу к причалу против течения/ветра. Сбрасываю обороты.",
-    do: [
-      "Выбрать место причаливания, оценить ветер и течение",
-      "Подходить к причалу против течения или ветра",
-      "Сбросить обороты на подходе",
-      "Подготовить швартовые концы и кранцы",
-      "Погасить инерцию судна задним ходом",
-      "Подать команду: 'Подать носовой/кормовой конец!'",
-      "Закрепить швартовы на причальных тумбах"
-    ],
-    tip: "Лучше недобрать скорость, чем перебрать — на малых скоростях судно лучше управляется."
-  },
-  {
-    title: "Остановка двигателя и швартовка",
-    icon: "🏁",
-    say: "Судно ошвартовано. Произвожу остановку двигателя согласно инструкции.",
-    do: [
-      "Переключить передачи в нейтральное положение",
-      "Дать двигателю поработать на холостых 2-3 минуты (охлаждение)",
-      "Закрыть воздушный винт (если открывали)",
-      "Повернуть ключ в положение OFF / выключить магнето",
-      "Перекрыть топливный вентиль",
-      "Отсоединить топливный шланг, прокачать грушу для сброса давления",
-      "Поднять двигатель в транспортное положение",
-      "Снять чеку аварийного остановителя",
-      "Закрепить рулевое управление"
-    ],
-    tip: "Охлаждение на холостых обязательно для подвесных двигателей — это продлит их жизнь."
-  }
-];
-
-let currentStep = 0;
-
-function startTraining() {
-  document.getElementById('welcome').classList.remove('active');
-  document.getElementById('training').classList.add('active');
-  currentStep = 0;
-  renderStep();
-}
-
-function renderStep() {
-  const step = steps[currentStep];
-  const total = steps.length;
-  const percent = Math.round(((currentStep + 1) / total) * 100);
-
-  document.getElementById('progress-text').textContent = `Этап ${currentStep + 1} из ${total}`;
-  document.getElementById('progress-percent').textContent = `${percent}%`;
-  document.getElementById('progress-fill').style.width = `${percent}%`;
-
-  let html = `
-    <div class="step-header">
-      <div class="step-number">${currentStep + 1}</div>
-      <div>
-        <div class="step-icon">${step.icon}</div>
-        <div class="step-title">${step.title}</div>
-      </div>
-    </div>
-    <div class="instruction-block">
-      <h4>💬 Что говорить инспектору</h4>
-      <p><em>"${step.say}"</em></p>
-    </div>
-    <div class="instruction-block">
-      <h4>🛠️ Что делать</h4>
-      <ul>
-        ${step.do.map(item => `<li>${item}</li>`).join('')}
-      </ul>
-    </div>
-  `;
-
-  if (step.tip) {
-    html += `<div class="tip"><strong>💡 Совет:</strong> ${step.tip}</div>`;
-  }
-  if (step.warning) {
-    html += `<div class="tip warning"><strong>⚠️ Важно:</strong> ${step.warning}</div>`;
-  }
-
-  document.getElementById('step-content').innerHTML = html;
-
-  const nextBtn = document.getElementById('next-btn');
-  if (currentStep === steps.length - 1) {
-    nextBtn.textContent = '🏁 Завершить';
-  } else {
-    nextBtn.textContent = 'Следующий этап →';
-  }
-}
-
-function nextStep() {
-  if (currentStep < steps.length - 1) {
-    currentStep++;
-    renderStep();
-  } else {
-    document.getElementById('training').classList.remove('active');
-    document.getElementById('completion').classList.add('active');
-  }
-}
-
-function prevStep() {
-  if (currentStep > 0) {
-    currentStep--;
-    renderStep();
-  }
-}
-
-function restart() {
-  document.getElementById('completion').classList.remove('active');
-  document.getElementById('welcome').classList.add('active');
-  currentStep = 0;
-}
-</script>
+    <script>
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Add smooth scrolling to all links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
 </body>
 </html>
