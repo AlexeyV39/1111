@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр практики ГИМС 🚤</title>
+<meta name="description" content="Интерактивный тренажёр практического экзамена ГИМС — пошаговые инструкции для управления маломерным судном">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+  }
+  header h1 {
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  header p { color: var(--text-dim); font-size: 1rem; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .welcome-icon {
+    font-size: 5rem;
+    text-align: center;
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .welcome-text { text-align: center; margin-bottom: 25px; }
+  .welcome-text h2 { font-size: 1.5rem; margin-bottom: 10px; }
+  .welcome-text p { color: var(--text-dim); margin-bottom: 15px; }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .feature {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .feature-icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--primary), #0ea5e9);
+    color: #0f172a;
+    width: 100%;
+    padding: 16px;
+    font-size: 1.1rem;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3); }
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { background: #475569; }
+  .btn-success {
+    background: var(--success);
+    color: #0f172a;
+  }
+  .btn-success:hover { background: #16a34a; }
+  .progress-container {
+    margin-bottom: 25px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+  }
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.4s ease;
+    border-radius: 4px;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-number {
+    background: linear-gradient(135deg, var(--primary), #0ea5e9);
+    color: #0f172a;
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 1.3rem; font-weight: 600; }
+  .step-icon { font-size: 2rem; }
+  .instruction-block {
+    background: rgba(56, 189, 248, 0.05);
+    border-left: 4px solid var(--primary);
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+  }
+  .instruction-block h4 {
+    color: var(--primary);
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .instruction-block p, .instruction-block li {
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .instruction-block ul {
+    padding-left: 20px;
+    margin-top: 5px;
+  }
+  .instruction-block li { margin-bottom: 5px; }
+  .tip {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 4px solid var(--warning);
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 0.9rem;
+  }
+  .tip strong { color: var(--warning); }
+  .warning {
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 4px solid var(--danger);
+  }
+  .warning strong { color: var(--danger); }
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+  }
+  .controls .btn { flex: 1; min-width: 140px; }
+  .completion {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .completion-icon {
+    font-size: 5rem;
+    margin-bottom: 15px;
+    animation: bounce 1s ease infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .completion h2 {
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    color: var(--success);
+  }
+  .completion p { color: var(--text-dim); margin-bottom: 20px; }
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--primary); text-decoration: none; }
+  @media (max-width: 600px) {
+    .card { padding: 20px; }
+    .step-header { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🚤 Тренажёр практики ГИМС</h1>
+    <p>Пошаговая подготовка к практическому экзамену</p>
+  </header>
+
+  <div class="card">
+    <!-- Экран приветствия -->
+    <div class="screen active" id="welcome">
+      <div class="welcome-icon">⛵</div>
+      <div class="welcome-text">
+        <h2>Добро пожаловать!</h2>
+        <p>Программа пошагово покажет, что говорить и делать на каждом этапе практического экзамена в ГИМС.</p>
+      </div>
+      <div class="features">
+        <div class="feature"><span class="feature-icon">📋</span>10 этапов экзамена</div>
+        <div class="feature"><span class="feature-icon">🎯</span>Чёткие инструкции</div>
+        <div class="feature"><span class="feature-icon">💬</span>Что говорить инспектору</div>
+        <div class="feature"><span class="feature-icon">⚠️</span>Важные нюансы</div>
+      </div>
+      <button class="btn btn-primary" onclick="startTraining()">▶️ Начать тренировку</button>
+    </div>
+
+    <!-- Экран этапов -->
+    <div class="screen" id="training">
+      <div class="progress-container">
+        <div class="progress-info">
+          <span id="progress-text">Этап 1 из 10</span>
+          <span id="progress-percent">10%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 10%"></div>
+        </div>
+      </div>
+      <div id="step-content"></div>
+      <div class="controls">
+        <button class="btn btn-secondary" onclick="prevStep()">← Назад</button>
+        <button class="btn btn-success" id="next-btn" onclick="nextStep()">Следующий этап →</button>
+      </div>
+    </div>
+
+    <!-- Экран завершения -->
+    <div class="screen" id="completion">
+      <div class="completion">
+        <div class="completion-icon">🎉</div>
+        <h2>Тренировка завершена!</h2>
+        <p>Вы прошли все этапы практического экзамена ГИМС. Удачи на реальном экзамене!</p>
+        <button class="btn btn-primary" onclick="restart()">🔄 Пройти заново</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Тренажёр ГИМС · Учебное пособие · 2026</p>
+  </footer>
+</div>
+
+<script>
+const steps = [
+  {
+    title: "Предъявление документов",
+    icon: "📄",
+    say: "Здравствуйте! Прошу принять экзамен по управлению маломерным судном. Вот мои документы.",
+    do: [
+      "Представить инспектору паспорт",
+      "Представить медицинскую справку формы 003-В/у",
+      "Представить квитанцию об оплате госпошлины",
+      "Представить свидетельство о прохождении подготовки (если есть)"
+    ],
+    tip: "Документы должны быть поданы в развернутом виде, фото — в сторону инспектора."
+  },
+  {
+    title: "Предэксплуатационный осмотр судна",
+    icon: "🔍",
+    say: "Приступаю к предэксплуатационному осмотру судна. Проверяю корпус, оборудование и спасательные средства.",
+    do: [
+      "Осмотреть корпус на наличие трещин и пробоин",
+      "Проверить палубу и кокпит на целостность",
+      "Проверить наличие и исправность уключин, вёсел (если есть)",
+      "Убедиться в наличии якоря с якорным канатом",
+      "Проверить состояние кранцев и швартовых концов"
+    ],
+    tip: "Осмотр проводится по кругу: от носа к корме, с борта на борт."
+  },
+  {
+    title: "Проверка спасательных средств",
+    icon: "🦺",
+    say: "Спасательные средства на борту присутствуют и исправны. Спасательных жилетов — по количеству людей на борту.",
+    do: [
+      "Проверить наличие спасательных жилетов по числу людей",
+      "Проверить целостность жилетов, ремней и застёжек",
+      "Убедиться в наличии спасательного круга с линём (30 м)",
+      "Проверить наличие сигнальных средств (ракеты, факелы, свисток)",
+      "Проверить срок годности пиротехнических средств"
+    ],
+    warning: "Спасательный круг должен быть оснащён линём длиной не менее 30 метров."
+  },
+  {
+    title: "Осмотр двигателя",
+    icon: "⚙️",
+    say: "Приступаю к осмотру подвесного лодочного двигателя. Двигатель модели [название], мощность [л.с.].",
+    do: [
+      "Проверить надёжность крепления двигателя на транце",
+      "Осмотреть дейдвуд на повреждения",
+      "Проверить целостность гребного винта",
+      "Проверить уровень масла в редукторе (через контрольную пробку)",
+      "Проверить топливную систему: шланги, грушу, соединения",
+      "Проверить уровень топлива в баке",
+      "Проверить систему охлаждения (контрольный струйник)"
+    ],
+    tip: "Топливный шланг должен быть без трещин, стрелка на груше — по направлению к двигателю."
+  },
+  {
+    title: "Предпусковая проверка и запуск двигателя",
+    icon: "🔑",
+    say: "Произвожу предпусковую проверку. Переключатель передач в нейтральном положении. Подъём двигателя — рабочее положение.",
+    do: [
+      "Убедиться, что переключатель передач в положении N (нейтраль)",
+      "Поднять двигатель в рабочее положение (не транспортное!)",
+      "Подсоединить топливный шланг, прокачать грушу до упора",
+      "Открыть вентиль топливного бака",
+      "Проверить чеку аварийного остановителя (надеть на запястье)",
+      "Вставить ключ зажигания / магнето",
+      "Открыть воздушный винт (подсос) при холодном двигателе",
+      "Выполнить запуск двигателя (электростартер или ручной стартер)",
+      "Прогреть двигатель 2-3 минуты на холостых оборотах",
+      "Проверить контрольную струйку охлаждения"
+    ],
+    warning: "Перед запуском обязательно надеть чеку аварийного остановителя на запястье!"
+  },
+  {
+    title: "Отход от причала",
+    icon: "🚢",
+    say: "Приступаю к отходу от причала. Команда на берег: 'Отдать концы!'. Включил передний ход.",
+    do: [
+      "Убедиться, что путь отхода свободен",
+      "Подать команду помощнику: 'Отдать носовой/кормовой конец!'",
+      "Снять швартовы в правильной последовательности",
+      "Оттолкнуться от причала кранцем или веслом",
+      "Включить передний ход на малых оборотах",
+      "Развернуть двигатель в нужную сторону рулём",
+      "Набрать обороты после отхода на безопасное расстояние"
+    ],
+    tip: "При отходе всегда учитывайте ветер и течение — они могут снести судно."
+  },
+  {
+    title: "Маневрирование на акватории",
+    icon: "🧭",
+    say: "Выполняю маневрирование. Соблюдаю МППСС-72. Слежу за окружающей обстановкой.",
+    do: [
+      "Выполнить разворот на 360° (влево и вправо)",
+      "Пройти змейкой между вехами",
+      "Выполнить остановку судна (проверочная остановка)",
+      "Продемонстрировать управление на малых оборотах",
+      "Показать работу задним ходом",
+      "Соблюдать правила расхождения с другими судами"
+    ],
+    tip: "На экзамене важно показать уверенность и знание правил — комментируйте свои действия."
+  },
+  {
+    title: "Человек за бортом",
+    icon: "🆘",
+    say: "Обнаружен человек за бортом! Приступаю к маневру 'Человек за бортом'. Включаю задний ход!",
+    do: [
+      "Немедленно бросить спасательный круг в сторону человека",
+      "Громко крикнуть: 'Человек за бортом!'",
+      "Включить задний ход для остановки (двигатель от человека)",
+      "Обойти человека по кругу, держа его на видном месте",
+      "Подойти к человеку с подветренной стороны",
+      "Выключить двигатель (!!!) перед приближением",
+      "Помочь человеку подняться на борт"
+    ],
+    warning: "НИКОГДА не приближайтесь к человеку с работающим двигателем — это смертельно опасно!"
+  },
+  {
+    title: "Причал к причалу",
+    icon: "⚓",
+    say: "Приступаю к причаливанию. Подхожу к причалу против течения/ветра. Сбрасываю обороты.",
+    do: [
+      "Выбрать место причаливания, оценить ветер и течение",
+      "Подходить к причалу против течения или ветра",
+      "Сбросить обороты на подходе",
+      "Подготовить швартовые концы и кранцы",
+      "Погасить инерцию судна задним ходом",
+      "Подать команду: 'Подать носовой/кормовой конец!'",
+      "Закрепить швартовы на причальных тумбах"
+    ],
+    tip: "Лучше недобрать скорость, чем перебрать — на малых скоростях судно лучше управляется."
+  },
+  {
+    title: "Остановка двигателя и швартовка",
+    icon: "🏁",
+    say: "Судно ошвартовано. Произвожу остановку двигателя согласно инструкции.",
+    do: [
+      "Переключить передачи в нейтральное положение",
+      "Дать двигателю поработать на холостых 2-3 минуты (охлаждение)",
+      "Закрыть воздушный винт (если открывали)",
+      "Повернуть ключ в положение OFF / выключить магнето",
+      "Перекрыть топливный вентиль",
+      "Отсоединить топливный шланг, прокачать грушу для сброса давления",
+      "Поднять двигатель в транспортное положение",
+      "Снять чеку аварийного остановителя",
+      "Закрепить рулевое управление"
+    ],
+    tip: "Охлаждение на холостых обязательно для подвесных двигателей — это продлит их жизнь."
+  }
+];
+
+let currentStep = 0;
+
+function startTraining() {
+  document.getElementById('welcome').classList.remove('active');
+  document.getElementById('training').classList.add('active');
+  currentStep = 0;
+  renderStep();
+}
+
+function renderStep() {
+  const step = steps[currentStep];
+  const total = steps.length;
+  const percent = Math.round(((currentStep + 1) / total) * 100);
+
+  document.getElementById('progress-text').textContent = `Этап ${currentStep + 1} из ${total}`;
+  document.getElementById('progress-percent').textContent = `${percent}%`;
+  document.getElementById('progress-fill').style.width = `${percent}%`;
+
+  let html = `
+    <div class="step-header">
+      <div class="step-number">${currentStep + 1}</div>
+      <div>
+        <div class="step-icon">${step.icon}</div>
+        <div class="step-title">${step.title}</div>
+      </div>
+    </div>
+    <div class="instruction-block">
+      <h4>💬 Что говорить инспектору</h4>
+      <p><em>"${step.say}"</em></p>
+    </div>
+    <div class="instruction-block">
+      <h4>🛠️ Что делать</h4>
+      <ul>
+        ${step.do.map(item => `<li>${item}</li>`).join('')}
+      </ul>
+    </div>
+  `;
+
+  if (step.tip) {
+    html += `<div class="tip"><strong>💡 Совет:</strong> ${step.tip}</div>`;
+  }
+  if (step.warning) {
+    html += `<div class="tip warning"><strong>⚠️ Важно:</strong> ${step.warning}</div>`;
+  }
+
+  document.getElementById('step-content').innerHTML = html;
+
+  const nextBtn = document.getElementById('next-btn');
+  if (currentStep === steps.length - 1) {
+    nextBtn.textContent = '🏁 Завершить';
+  } else {
+    nextBtn.textContent = 'Следующий этап →';
+  }
+}
+
+function nextStep() {
+  if (currentStep < steps.length - 1) {
+    currentStep++;
+    renderStep();
+  } else {
+    document.getElementById('training').classList.remove('active');
+    document.getElementById('completion').classList.add('active');
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) {
+    currentStep--;
+    renderStep();
+  }
+}
+
+function restart() {
+  document.getElementById('completion').classList.remove('active');
+  document.getElementById('welcome').classList.add('active');
+  currentStep = 0;
+}
+</script>
+</body>
+</html>
